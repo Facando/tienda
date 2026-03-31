@@ -1,0 +1,229 @@
+<div class="container my-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold mb-3">
+                <i class="fas fa-boxes me-2 text-primary"></i>Base de Datos de Productos en Stock
+            </h1>
+            <p class="lead text-muted">Sistema de gestión de inventario para vendedor</p>
+        </div>
+    </div>
+
+
+
+    <!-- Panel de Filtros -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-filter me-2"></i>Filtros de Búsqueda
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="filtroBusqueda" class="form-label">
+                        <i class="fas fa-search me-1"></i>Buscar por nombre, proveedor o categoría
+                    </label>
+                    <input type="text" class="form-control" id="filtroBusqueda" placeholder="Escriba para buscar...">
+                </div>
+                <div class="col-md-2">
+                    <label for="filtroCategoria" class="form-label">
+                        <i class="fas fa-tag me-1"></i>Categoría
+                    </label>
+                    <select class="form-select" id="filtroCategoria">
+                        <option value="">Todas las categorías</option>
+                        <option value="Electrónica">Electrónica</option>
+                        <option value="Informática">Informática</option>
+                        <option value="Hogar">Hogar</option>
+                        <option value="Deportes">Deportes</option>
+                        <option value="Ropa">Ropa</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="precio">precio desde</label>
+                    <input type="number" class="form-control" id="precioDesde" placeholder="Escriba para buscar...">
+                </div>
+                <div class="col-md-2">
+                    <label for="precio">precio hasta</label>
+                    <input type="number" class="form-control" id="precioHasta" placeholder="Escriba para buscar...">
+                </div>
+
+
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-grid">
+                        <button type="button" class="btn btn-outline-secondary" id="limpiarFiltros">
+                            <i class="fas fa-redo me-1"></i>Limpiar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de productos comprados -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">
+                <i class="fas fa-table me-2"></i>Productos
+            </h4>
+            <span class="badge bg-light text-dark" id="contadorRegistros">{{totalProductos}} registros</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0" id="tablaProductos">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre del Producto</th>
+                            <th>proveedor</th>
+                            <th>categoria</th>
+                            <th>descripcion</th>
+                            <th>Precio Unitario</th>
+                            <th>Cantidad</th>
+
+                            <th>fecha de venta </th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaBody">
+                        {{#if productos}}
+                        {{#each productos}}
+                        <tr class="fila-producto" data-nombre="{{nombre}}" data-proveedor="{{proveedor}}"
+                            data-categoria="{{categoria}}" data-descripcion="{{descripcion}}" data-precio="{{precio}}"
+                            data-cantidad="{{cantidad}}" data-fecha="{{fechaVenta}}">
+                            <td><strong>#{{id}}</strong></td>
+                            <td>
+                                <strong>{{nombre}}</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{proveedor}}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary">{{categoria}}</span>
+                            </td>
+                            <td>
+                                <small class="text-muted">{{descripcion}}</small>
+                            </td>
+                            <td>
+                                <strong class="text-success">${{precioFormateado}}</strong>
+                            </td>
+                            <td>
+                                {{#if (gt cantidad 0)}}
+                                <span class="badge bg-success">{{cantidad}} disponibles</span>
+                                {{else}}
+                                <span class="badge bg-danger">Sin stock</span>
+                                {{/if}}
+                            </td>
+                            <td>{{fechaVenta}}</td>
+                        </tr>
+                        {{/each}}
+                        {{else}}
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <div class="alert alert-info mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    No hay productos para vender registrados.
+                                </div>
+                            </td>
+                        </tr>
+                        {{/if}}
+                    </tbody>
+                    <tfoot class="table-dark">
+                        <tr>
+                            <td colspan="5"><strong>TOTALES</strong></td>
+                            <td><strong>Stock Total: <span id="totalCantidadFiltrada">{{totalProductos}}</span></strong>
+                            </td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div id="mensajeNoResultados" class="alert alert-warning m-3" style="display: none;">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                No se encontraron resultados con los filtros aplicados.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const filtroBusqueda = document.getElementById('filtroBusqueda');
+        const filtroCategoria = document.getElementById('filtroCategoria');
+        const precioDesde = document.getElementById('precioDesde');
+        const precioHasta = document.getElementById('precioHasta');
+        const limpiarFiltros = document.getElementById('limpiarFiltros');
+        const tablaBody = document.getElementById('tablaBody');
+        const filas = document.querySelectorAll('.fila-producto');
+        const mensajeNoResultados = document.getElementById('mensajeNoResultados');
+        const contadorRegistros = document.getElementById('contadorRegistros');
+        const totalCantidadFiltrada = document.getElementById('totalCantidadFiltrada');
+
+        function filtrarTabla() {
+            const textoBusqueda = filtroBusqueda.value.toLowerCase().trim();
+            const categoriaFiltro = filtroCategoria.value;
+            const precioMin = precioDesde.value ? parseFloat(precioDesde.value) : 0;
+            const precioMax = precioHasta.value ? parseFloat(precioHasta.value) : Infinity;
+
+            let filasVisibles = 0;
+            let totalCantidad = 0;
+
+            filas.forEach(fila => {
+                const nombre = fila.getAttribute('data-nombre').toLowerCase();
+                const proveedor = fila.getAttribute('data-proveedor') ? fila.getAttribute('data-proveedor').toLowerCase() : '';
+                const categoria = fila.getAttribute('data-categoria') || '';
+                const descripcion = fila.getAttribute('data-descripcion') ? fila.getAttribute('data-descripcion').toLowerCase() : '';
+                const precio = parseFloat(fila.getAttribute('data-precio')) || 0;
+                const cantidad = parseInt(fila.getAttribute('data-cantidad')) || 0;
+
+                // Filtro por texto (nombre, proveedor, descripción)
+                const coincideTexto = !textoBusqueda ||
+                    nombre.includes(textoBusqueda) ||
+                    proveedor.includes(textoBusqueda) ||
+                    descripcion.includes(textoBusqueda);
+
+                // Filtro por categoría
+                const coincideCategoria = !categoriaFiltro || categoria === categoriaFiltro;
+
+                // Filtro por precio
+                const coincidePrecio = precio >= precioMin && precio <= precioMax;
+
+                if (coincideTexto && coincideCategoria && coincidePrecio) {
+                    fila.style.display = '';
+                    filasVisibles++;
+                    totalCantidad += cantidad;
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+
+            // Actualizar contadores
+            contadorRegistros.textContent = filasVisibles + ' registros';
+            totalCantidadFiltrada.textContent = totalCantidad;
+
+            // Mostrar/ocultar mensaje de no resultados
+            if (filasVisibles === 0 && filas.length > 0) {
+                mensajeNoResultados.style.display = 'block';
+                tablaBody.style.display = 'none';
+            } else {
+                mensajeNoResultados.style.display = 'none';
+                tablaBody.style.display = '';
+            }
+        }
+
+        function limpiarTodosLosFiltros() {
+            filtroBusqueda.value = '';
+            filtroCategoria.value = '';
+            precioDesde.value = '';
+            precioHasta.value = '';
+            filtrarTabla();
+        }
+
+        // Event listeners
+        filtroBusqueda.addEventListener('input', filtrarTabla);
+        filtroCategoria.addEventListener('change', filtrarTabla);
+        precioDesde.addEventListener('input', filtrarTabla);
+        precioHasta.addEventListener('input', filtrarTabla);
+        limpiarFiltros.addEventListener('click', limpiarTodosLosFiltros);
+    });
+</script>
